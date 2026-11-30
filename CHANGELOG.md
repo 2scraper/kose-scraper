@@ -10,12 +10,27 @@ existing user would notice, the release notes lead with it.
 
 ## [Unreleased]
 
+> **Playwright, a browser that closes mid-run:** the run now ends as exit
+> **6** with the rows already gathered written, or exit **5** before any row,
+> instead of a traceback and exit **1** with nothing written.
+
 ### Changed
 
 - CI only: the offline-checks job runs on `ubuntu-24.04` instead of `ubuntu-latest`, which moved to Ubuntu 26.04, where `actions/setup-python` has no Python 3.9 build. 3.9 stays the supported floor.
 - Docker: the image installs `libatomic1` before Playwright. Recent Playwright releases' Node driver needs it to run `playwright install` at all, and the slim base image does not ship it, so the image build failed.
 - CI only: the scheduled canary now starts at 03:47 UTC (Mondays) instead of 05:40, so canaries that share one Scraping Browser profile no longer start at the same time and lock each other out.
 - CI only: the whole canary, free and paid jobs alike, now runs weekly (Mondays 05:40 UTC) and on a manual dispatch; the daily schedule is removed.
+
+### Fixed
+
+- **Playwright crashed when the browser closed mid-run** (a Scraping Browser
+  session ended by the remote side, a local Chromium that crashed). Its
+  `TargetClosedError` escaped from the readiness wait or the page read as a
+  traceback, and the rows of earlier pages were lost. The page now ends as a
+  failed load with `stop_reason: browser_closed`, and the run takes its
+  ordinary partial path. A page that is only navigating is still retried as
+  before. Selenium and pyppeteer already ended such a run as a load failure
+  and are unchanged.
 
 ## [0.3.0] — 2026-10-15
 
